@@ -446,6 +446,16 @@ constructed its Anthropic client at module import time, so a missing
 which provider you actually wanted — each provider's client is now built
 lazily, only when that branch actually runs.
 
+## Glassmorphism pass
+
+Every surface — cards, sidebar, dashboard header, inputs, badges, buttons,
+the login/register panels — is now translucent + `backdrop-blur` instead
+of solid white. This needed a real backdrop to blur *against*: `globals.css`
+adds three fixed, low-opacity gradient blobs (teal/coral) behind
+everything, since backdrop-blur over a flat color is invisible. Verified
+with an actual `npx tsc --noEmit` type-check (clean, zero errors) — not
+just a visual guess.
+
 ## Genuinely remaining next steps
 
 - Per-hospital procurement contact instead of the placeholder email in

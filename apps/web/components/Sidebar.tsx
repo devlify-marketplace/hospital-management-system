@@ -19,7 +19,7 @@ export function Sidebar({ roles }: { roles: string[] }) {
   );
 
   return (
-    <nav className="w-64 shrink-0 bg-surface min-h-screen px-4 py-6 border-r border-hairline/60">
+    <nav className="w-64 shrink-0 min-h-screen px-4 py-6 sticky top-0 h-screen bg-white/40 backdrop-blur-xl border-r border-white/50">
       <div className="flex items-center gap-2.5 px-2 mb-8">
         <div className="w-8 h-8 rounded-xl bg-clinical-gradient flex items-center justify-center shadow-card">
           <HeartPulse className="w-4 h-4 text-white" strokeWidth={2.5} />
@@ -38,8 +38,8 @@ export function Sidebar({ roles }: { roles: string[] }) {
                 href={item.href}
                 className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${
                   active
-                    ? 'bg-clinical text-white shadow-card'
-                    : 'text-ink-muted hover:text-ink hover:bg-canvas'
+                    ? 'bg-clinical/90 backdrop-blur-sm text-white shadow-card'
+                    : 'text-ink-muted hover:text-ink hover:bg-white/50'
                 }`}
               >
                 <Icon className="w-4 h-4" />

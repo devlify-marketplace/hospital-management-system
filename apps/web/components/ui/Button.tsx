@@ -3,9 +3,9 @@ import { ButtonHTMLAttributes, ReactNode } from 'react';
 type Variant = 'primary' | 'secondary' | 'danger';
 
 const VARIANT_CLASSES: Record<Variant, string> = {
-  primary: 'bg-clinical hover:bg-clinical-dark text-white shadow-card hover:shadow-elevated',
-  secondary: 'bg-surface hover:bg-canvas text-ink border border-hairline',
-  danger: 'bg-signal hover:opacity-90 text-white shadow-card',
+  primary: 'bg-clinical/90 backdrop-blur-sm hover:bg-clinical-dark text-white shadow-card hover:shadow-elevated',
+  secondary: 'bg-white/50 backdrop-blur-sm hover:bg-white/70 text-ink border border-white/70',
+  danger: 'bg-signal/90 backdrop-blur-sm hover:bg-signal text-white shadow-card',
 };
 
 export function Button({

@@ -31,7 +31,7 @@ export default async function AdminDashboard() {
           <StatCard icon={PackageX} label="Low-stock items" value={metrics.lowStockItems} />
         </div>
       ) : (
-        <div className="border border-hairline bg-white rounded-2xl">
+        <div className="bg-white/60 backdrop-blur-xl border border-white/60 rounded-2xl shadow-card">
           <EmptyState
             icon={PackageX}
             title="Metrics unavailable right now"

@@ -30,7 +30,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     <div className="flex">
       <Sidebar roles={roles} />
       <div className="flex-1">
-        <header className="flex items-center justify-between px-8 py-5">
+        <header className="flex items-center justify-between px-8 py-5 sticky top-0 z-10 bg-white/40 backdrop-blur-xl border-b border-white/40">
           <p className="text-sm text-ink-muted">{session?.email ?? 'Not signed in'}</p>
           <div className="flex items-center gap-5">
             <InstallAppButton />

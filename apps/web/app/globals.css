@@ -7,8 +7,18 @@
 }
 
 body {
-  background-color: #F5F7FA;
   color: #0F1B2A;
+  background-color: #F5F7FA;
+  /* Soft, fixed gradient "blobs" behind everything — this is what the
+     glass surfaces above actually blur. Without color/shape behind them,
+     backdrop-blur on a flat background is invisible. Kept low-opacity and
+     fixed so it never competes with foreground content or interferes with
+     scrolling/print. */
+  background-image:
+    radial-gradient(ellipse 800px 600px at 10% 0%, rgba(20, 184, 166, 0.16), transparent 60%),
+    radial-gradient(ellipse 700px 600px at 95% 15%, rgba(232, 96, 76, 0.10), transparent 55%),
+    radial-gradient(ellipse 900px 700px at 50% 100%, rgba(15, 118, 110, 0.12), transparent 60%);
+  background-attachment: fixed;
 }
 
 :focus-visible {

@@ -49,14 +49,14 @@ export function ReceptionistChat() {
   }
 
   return (
-    <div className="border border-hairline/60 bg-surface rounded-2xl shadow-card flex flex-col h-[560px] sticky top-8">
-      <div className="px-5 py-3 border-b border-hairline flex items-center justify-between">
+    <div className="bg-white/60 backdrop-blur-xl rounded-2xl shadow-card border border-white/60 flex flex-col h-[560px] sticky top-8">
+      <div className="px-5 py-3 border-b border-white/40 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Bot className="w-4 h-4 text-clinical" />
           <h3 className="font-display text-base font-semibold text-ink">AI receptionist</h3>
         </div>
         {escalated && (
-          <span className="flex items-center gap-1 font-mono text-xs px-2 py-0.5 rounded-badge bg-signal-light text-signal border border-signal/30">
+          <span className="flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-badge bg-signal-light/70 backdrop-blur-sm text-signal border border-white/50">
             <AlertTriangle className="w-3 h-3" /> escalated
           </span>
         )}
@@ -67,7 +67,7 @@ export function ReceptionistChat() {
           <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
             <p
               className={`text-sm px-3 py-2 rounded-2xl max-w-[85%] ${
-                m.role === 'user' ? 'bg-clinical text-white' : 'bg-clinical-light text-ink'
+                m.role === 'user' ? 'bg-clinical/90 backdrop-blur-sm text-white' : 'bg-clinical-light/70 backdrop-blur-sm text-ink'
               }`}
             >
               {m.content}
@@ -76,21 +76,21 @@ export function ReceptionistChat() {
         ))}
         {sending && (
           <div className="flex justify-start">
-            <p className="text-sm px-3 py-2 rounded-2xl bg-clinical-light text-ink-muted italic">…</p>
+            <p className="text-sm px-3 py-2 rounded-2xl bg-clinical-light/70 backdrop-blur-sm text-ink-muted italic">…</p>
           </div>
         )}
       </div>
 
       <form
         onSubmit={(e) => { e.preventDefault(); send(); }}
-        className="border-t border-hairline p-3 flex gap-2"
+        className="border-t border-white/40 p-3 flex gap-2"
       >
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
           disabled={escalated}
           placeholder={escalated ? 'A staff member will follow up shortly' : 'Type a message…'}
-          className="flex-1 border border-hairline px-3 py-2 rounded-xl text-sm disabled:opacity-50 focus-visible:outline-clinical"
+          className="flex-1 bg-white/50 backdrop-blur-sm border border-white/70 px-3 py-2 rounded-xl text-sm disabled:opacity-50 focus-visible:outline-clinical"
         />
         <button
           type="submit"

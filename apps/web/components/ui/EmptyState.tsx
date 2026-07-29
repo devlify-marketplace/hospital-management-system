@@ -13,7 +13,7 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center text-center px-5 py-12 gap-2">
-      <div className="w-12 h-12 rounded-2xl bg-canvas flex items-center justify-center mb-1">
+      <div className="w-12 h-12 rounded-2xl bg-white/50 backdrop-blur-sm border border-white/60 flex items-center justify-center mb-1">
         <Icon className="w-5 h-5 text-ink-muted" />
       </div>
       <p className="text-sm font-semibold text-ink">{title}</p>

@@ -1,9 +1,9 @@
 type Tone = 'neutral' | 'clinical' | 'signal';
 
 const TONE_CLASSES: Record<Tone, string> = {
-  neutral: 'bg-canvas text-ink-muted',
-  clinical: 'bg-clinical-light text-clinical-dark',
-  signal: 'bg-signal-light text-signal',
+  neutral: 'bg-white/50 backdrop-blur-sm text-ink-muted border border-white/60',
+  clinical: 'bg-clinical-light/70 backdrop-blur-sm text-clinical-dark border border-white/50',
+  signal: 'bg-signal-light/70 backdrop-blur-sm text-signal border border-white/50',
 };
 
 export function Badge({ children, tone = 'neutral' }: { children: React.ReactNode; tone?: Tone }) {

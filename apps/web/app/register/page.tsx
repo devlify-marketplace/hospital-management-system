@@ -50,9 +50,9 @@ export default function RegisterPage() {
   );
 
   return (
-    <main className="min-h-screen flex items-center justify-center px-6 py-12 bg-canvas">
+    <main className="min-h-screen flex items-center justify-center px-6 py-12">
       <div className="w-full max-w-md">
-        <div className="bg-surface rounded-2xl shadow-elevated border border-hairline/60 p-8">
+        <div className="bg-white/50 backdrop-blur-2xl rounded-3xl shadow-elevated border border-white/60 p-8">
           <div className="flex items-center gap-2.5 mb-8">
             <div className="w-8 h-8 rounded-xl bg-clinical-gradient flex items-center justify-center">
               <HeartPulse className="w-4 h-4 text-white" strokeWidth={2.5} />

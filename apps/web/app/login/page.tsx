@@ -68,7 +68,7 @@ export default function LoginPage() {
 
       {/* Form panel */}
       <div className="flex items-center justify-center px-6 py-12">
-        <div className="w-full max-w-sm">
+        <div className="w-full max-w-sm bg-white/50 backdrop-blur-2xl border border-white/60 shadow-elevated rounded-3xl p-8">
           <div className="lg:hidden flex items-center gap-2.5 mb-10">
             <div className="w-8 h-8 rounded-xl bg-clinical-gradient flex items-center justify-center">
               <HeartPulse className="w-4 h-4 text-white" strokeWidth={2.5} />
