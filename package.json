@@ -14,6 +14,8 @@
     "dev:billing": "npm run start:dev --workspace=apps/billing-service",
     "dev:notifications": "npm run start:dev --workspace=apps/notification-service",
     "dev:ehr": "cd apps/ehr-service && uvicorn app.main:app --reload --port 8001",
-    "dev:ai": "cd apps/ai-service && uvicorn app.main:app --reload --port 8002"
+    "dev:ai": "cd apps/ai-service && uvicorn app.main:app --reload --port 8002",
+    "build": "npm run build --workspace=apps/web",
+    "start": "npm run start --workspace=apps/web"
   }
 }
