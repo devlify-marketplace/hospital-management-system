@@ -1,6 +1,18 @@
 import os
 import httpx
 
+
+class ReceptionistUnavailable(Exception):
+    """Raised when the upstream LLM provider can't answer right now
+    (rate-limited, auth failure, timeout, etc). Callers should catch this
+    and degrade gracefully instead of surfacing a raw 4xx/5xx to the
+    patient-facing chat."""
+
+    def __init__(self, reason: str, upstream_status: int | None = None):
+        self.reason = reason
+        self.upstream_status = upstream_status
+        super().__init__(reason)
+
 # Which provider answers the non-urgent intake conversation. Swap by
 # changing one env var — nothing else in this service needs to change.
 # Groq, DeepSeek, and Gemini all have meaningfully-sized free tiers, unlike
@@ -57,18 +69,35 @@ async def get_receptionist_reply(patient_message: str, conversation_history: lis
 async def _openai_compatible_reply(base_url: str, api_key: str, model: str, messages: list[dict]) -> str:
     # Groq and DeepSeek both speak the OpenAI chat-completions format, so
     # one function serves both — only the URL/key/model differ.
-    async with httpx.AsyncClient(timeout=15.0) as client:
-        response = await client.post(
-            base_url,
-            headers={"Authorization": f"Bearer {api_key}"},
-            json={
-                "model": model,
-                "messages": [{"role": "system", "content": SYSTEM_PROMPT}, *messages],
-                "max_tokens": 300,
-            },
-        )
-        response.raise_for_status()
-        return response.json()["choices"][0]["message"]["content"]
+    try:
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            response = await client.post(
+                base_url,
+                headers={"Authorization": f"Bearer {api_key}"},
+                json={
+                    "model": model,
+                    "messages": [{"role": "system", "content": SYSTEM_PROMPT}, *messages],
+                    "max_tokens": 300,
+                },
+            )
+            response.raise_for_status()
+            return response.json()["choices"][0]["message"]["content"]
+    except httpx.HTTPStatusError as exc:
+        status = exc.response.status_code
+        if status == 429:
+            # Free-tier rate limit hit (requests/min or tokens/day). This is
+            # the most common cause of "something went wrong (429)" in the
+            # widget — the fix isn't code, it's provider capacity: raise the
+            # Groq/DeepSeek plan limits, add a paid key, or set
+            # LLM_PROVIDER=anthropic with a funded ANTHROPIC_API_KEY.
+            raise ReceptionistUnavailable("rate_limited", status) from exc
+        if status in (401, 403):
+            raise ReceptionistUnavailable("invalid_api_key", status) from exc
+        raise ReceptionistUnavailable("upstream_error", status) from exc
+    except httpx.RequestError as exc:
+        raise ReceptionistUnavailable("network_error") from exc
+    except (KeyError, IndexError) as exc:
+        raise ReceptionistUnavailable("malformed_upstream_response") from exc
 
 
 async def _gemini_reply(messages: list[dict]) -> str:
@@ -80,18 +109,27 @@ async def _gemini_reply(messages: list[dict]) -> str:
         {"role": "model" if m["role"] == "assistant" else "user", "parts": [{"text": m["content"]}]}
         for m in messages
     ]
-    async with httpx.AsyncClient(timeout=15.0) as client:
-        response = await client.post(
-            f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-            params={"key": api_key},
-            json={
-                "system_instruction": {"parts": [{"text": SYSTEM_PROMPT}]},
-                "contents": contents,
-                "generationConfig": {"maxOutputTokens": 300},
-            },
-        )
-        response.raise_for_status()
-        return response.json()["candidates"][0]["content"]["parts"][0]["text"]
+    try:
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            response = await client.post(
+                f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                params={"key": api_key},
+                json={
+                    "system_instruction": {"parts": [{"text": SYSTEM_PROMPT}]},
+                    "contents": contents,
+                    "generationConfig": {"maxOutputTokens": 300},
+                },
+            )
+            response.raise_for_status()
+            return response.json()["candidates"][0]["content"]["parts"][0]["text"]
+    except httpx.HTTPStatusError as exc:
+        status = exc.response.status_code
+        reason = "rate_limited" if status == 429 else "invalid_api_key" if status in (401, 403) else "upstream_error"
+        raise ReceptionistUnavailable(reason, status) from exc
+    except httpx.RequestError as exc:
+        raise ReceptionistUnavailable("network_error") from exc
+    except (KeyError, IndexError) as exc:
+        raise ReceptionistUnavailable("malformed_upstream_response") from exc
 
 
 async def _anthropic_reply(messages: list[dict]) -> str:
@@ -101,11 +139,19 @@ async def _anthropic_reply(messages: list[dict]) -> str:
     # on import if the key was missing regardless of which provider you wanted.
     from anthropic import AsyncAnthropic
 
+    from anthropic import APIStatusError, APIConnectionError
+
     client = AsyncAnthropic(api_key=os.environ["ANTHROPIC_API_KEY"])
-    response = await client.messages.create(
-        model="claude-sonnet-4-6",
-        max_tokens=300,
-        system=SYSTEM_PROMPT,
-        messages=messages,
-    )
-    return "".join(block.text for block in response.content if block.type == "text")
+    try:
+        response = await client.messages.create(
+            model="claude-sonnet-4-6",
+            max_tokens=300,
+            system=SYSTEM_PROMPT,
+            messages=messages,
+        )
+        return "".join(block.text for block in response.content if block.type == "text")
+    except APIStatusError as exc:
+        reason = "rate_limited" if exc.status_code == 429 else "invalid_api_key" if exc.status_code in (401, 403) else "upstream_error"
+        raise ReceptionistUnavailable(reason, exc.status_code) from exc
+    except APIConnectionError as exc:
+        raise ReceptionistUnavailable("network_error") from exc

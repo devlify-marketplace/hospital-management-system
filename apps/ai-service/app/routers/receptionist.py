@@ -1,8 +1,35 @@
+import logging
+
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 from app.deps import get_request_context, RequestContext
-from app.llm_client import get_receptionist_reply
+from app.llm_client import get_receptionist_reply, ReceptionistUnavailable
 from app.internal_client import book_appointment_via_ehr, notify_escalation
+
+logger = logging.getLogger(__name__)
+
+# Friendly, patient-facing copy per failure reason. Always answers with
+# action="continue_conversation" (HTTP 200) — a broken LLM provider should
+# never surface as a raw error in the chat widget.
+UNAVAILABLE_MESSAGES = {
+    "rate_limited": (
+        "We're getting more requests than usual right now — one moment and "
+        "try sending that again. If it keeps happening, our front desk can "
+        "help you directly."
+    ),
+    "invalid_api_key": (
+        "Our booking assistant is temporarily offline for maintenance. "
+        "Please contact the front desk to book your visit."
+    ),
+    "network_error": (
+        "We're having trouble reaching our assistant right now — please try "
+        "again in a moment, or contact the front desk."
+    ),
+}
+DEFAULT_UNAVAILABLE_MESSAGE = (
+    "Sorry, something went wrong on our end. Please try again, or contact "
+    "the front desk to book your visit."
+)
 
 router = APIRouter()
 
@@ -48,7 +75,19 @@ async def chat(msg: IntakeMessage, ctx: RequestContext = Depends(get_request_con
     # gathers information here — actual booking happens via POST /book,
     # a separate deterministic call, so the model can never silently create
     # a record on the hospital's behalf.
-    reply = await get_receptionist_reply(msg.patient_message, msg.history)
+    try:
+        reply = await get_receptionist_reply(msg.patient_message, msg.history)
+    except ReceptionistUnavailable as exc:
+        logger.warning(
+            "receptionist LLM unavailable: reason=%s upstream_status=%s session=%s",
+            exc.reason, exc.upstream_status, msg.session_id,
+        )
+        return {
+            "action": "continue_conversation",
+            "hospital_id": ctx.hospital_id,
+            "message": UNAVAILABLE_MESSAGES.get(exc.reason, DEFAULT_UNAVAILABLE_MESSAGE),
+        }
+
     return {
         "action": "continue_conversation",
         "hospital_id": ctx.hospital_id,

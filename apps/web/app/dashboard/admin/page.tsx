@@ -1,7 +1,10 @@
 import { cookies } from 'next/headers';
-import { Building2, Users, HeartPulse, CalendarCheck, PackageX } from 'lucide-react';
+import { Building2, Users, HeartPulse, CalendarCheck, PackageX, BarChart3 } from 'lucide-react';
 import { StatCard } from '@/components/ui/StatCard';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { Card, CardHeader } from '@/components/ui/Card';
+import { MetricsBarChart } from '@/components/ui/MetricsBarChart';
+import { StaffManager } from '@/components/StaffManager';
 
 async function getMetrics() {
   const token = cookies().get('access_token')?.value;
@@ -23,15 +26,26 @@ export default async function AdminDashboard() {
       <p className="text-ink-muted text-sm mb-8">Your hospital branch, live from the database.</p>
 
       {metrics ? (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-          <StatCard icon={Building2} label="Active hospitals (network)" value={metrics.activeHospitalsNetworkWide} />
-          <StatCard icon={Users} label="Staff accounts" value={metrics.staffAccounts} />
-          <StatCard icon={HeartPulse} label="Patients" value={metrics.patients} />
-          <StatCard icon={CalendarCheck} label="Appointments today" value={metrics.appointmentsToday} />
-          <StatCard icon={PackageX} label="Low-stock items" value={metrics.lowStockItems} />
-        </div>
+        <>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-6">
+            <StatCard icon={Building2} label="Active hospitals (network)" value={metrics.activeHospitalsNetworkWide} />
+            <StatCard icon={Users} label="Staff accounts" value={metrics.staffAccounts} />
+            <StatCard icon={HeartPulse} label="Patients" value={metrics.patients} />
+            <StatCard icon={CalendarCheck} label="Appointments today" value={metrics.appointmentsToday} />
+            <StatCard icon={PackageX} label="Low-stock items" value={metrics.lowStockItems} />
+          </div>
+
+          <Card padded={false} className="mb-8">
+            <CardHeader title="Network at a glance" icon={BarChart3} />
+            <MetricsBarChart
+              labels={['Staff', 'Patients', 'Appts today', 'Low stock']}
+              values={[metrics.staffAccounts, metrics.patients, metrics.appointmentsToday, metrics.lowStockItems]}
+              label="Count"
+            />
+          </Card>
+        </>
       ) : (
-        <div className="bg-white/60 backdrop-blur-xl border border-white/60 rounded-2xl shadow-card">
+        <div className="bg-white/60 backdrop-blur-xl border border-white/60 rounded-2xl shadow-card mb-8">
           <EmptyState
             icon={PackageX}
             title="Metrics unavailable right now"
@@ -39,6 +53,9 @@ export default async function AdminDashboard() {
           />
         </div>
       )}
+
+      <h2 className="font-display text-lg font-semibold text-ink mb-4">Staff</h2>
+      <StaffManager />
     </div>
   );
 }

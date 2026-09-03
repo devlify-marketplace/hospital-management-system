@@ -2,12 +2,24 @@
 
 import { useRouter } from 'next/navigation';
 import { LogOut } from 'lucide-react';
+import { clearSessionCookies } from '@/lib/auth';
 
 export function LogoutButton() {
   const router = useRouter();
 
-  function handleLogout() {
-    document.cookie = 'access_token=; path=/; max-age=0';
+  async function handleLogout() {
+    // Best-effort server-side revocation (invalidates the refresh token
+    // row so it can't be used again); cookies are cleared regardless of
+    // whether this call succeeds, so the user is never stuck signed in.
+    try {
+      await fetch(`${process.env.NEXT_PUBLIC_GATEWAY_URL}/auth/logout`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${document.cookie.match(/(?:^|; )access_token=([^;]*)/)?.[1] ?? ''}` },
+      });
+    } catch {
+      // ignore — cookies still get cleared below
+    }
+    clearSessionCookies();
     router.push('/login');
   }
 

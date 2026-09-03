@@ -14,6 +14,28 @@ interface CreateUserInput {
 
 @Injectable()
 export class UsersService {
+  async listStaff(hospitalId: string) {
+    const result = await pgPool.query(
+      `SELECT u.id, u.email, u.full_name, u.phone, u.created_at,
+              array_agg(DISTINCT r.name) AS roles
+         FROM users u
+         JOIN user_roles ur ON ur.user_id = u.id AND ur.hospital_id = $1
+         JOIN roles r ON r.id = ur.role_id
+        WHERE u.hospital_id = $1
+        GROUP BY u.id, u.email, u.full_name, u.phone, u.created_at
+        ORDER BY u.created_at DESC`,
+      [hospitalId],
+    );
+    return result.rows.map((row) => ({
+      id: row.id,
+      email: row.email,
+      fullName: row.full_name,
+      phone: row.phone,
+      roles: row.roles,
+      createdAt: row.created_at,
+    }));
+  }
+
   async createUser(input: CreateUserInput) {
     const existing = await pgPool.query('SELECT id FROM users WHERE email = $1', [
       input.email,

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { HeartPulse } from 'lucide-react';
-import { decodeSession, primaryDashboardPath } from '@/lib/auth';
+import { decodeSession, primaryDashboardPath, setSessionCookies } from '@/lib/auth';
 import { Field } from '@/components/ui/Field';
 import { Button } from '@/components/ui/Button';
 import { StatusBanner } from '@/components/StatusBanner';
@@ -30,8 +30,8 @@ export default function LoginPage() {
         setStatus({ kind: 'error', message: 'Those credentials did not match — check them and try again.' });
         return;
       }
-      const { accessToken } = await res.json();
-      document.cookie = `access_token=${accessToken}; path=/; max-age=900; samesite=strict`;
+      const { accessToken, refreshToken } = await res.json();
+      setSessionCookies(accessToken, refreshToken);
       const session = decodeSession(accessToken);
       router.push(session ? primaryDashboardPath(session.roles) : '/dashboard/patient');
     } finally {

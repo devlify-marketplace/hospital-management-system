@@ -5,6 +5,7 @@ import { Sidebar } from '@/components/Sidebar';
 import { RoleBadge } from '@/components/RoleBadge';
 import { LogoutButton } from '@/components/LogoutButton';
 import { InstallAppButton } from '@/components/InstallAppButton';
+import { SessionRefresher } from '@/components/SessionRefresher';
 
 async function getSession() {
   const token = cookies().get('access_token')?.value;
@@ -29,6 +30,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   return (
     <div className="flex min-h-screen">
+      <SessionRefresher />
       <Sidebar roles={roles} />
       <div className="flex-1 min-w-0">
         <header className="flex items-center justify-between gap-3 px-4 sm:px-6 lg:px-8 py-4 lg:py-5 sticky top-0 z-30 bg-white/50 backdrop-blur-2xl border-b border-white/40 pt-[calc(env(safe-area-inset-top)+1rem)] lg:pt-5">
