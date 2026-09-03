@@ -14,10 +14,11 @@ export function LogoutButton() {
   return (
     <button
       onClick={handleLogout}
+      aria-label="Sign out"
       className="flex items-center gap-1.5 text-sm text-ink-muted hover:text-ink transition-colors"
     >
-      <LogOut className="w-3.5 h-3.5" />
-      Sign out
+      <LogOut className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
+      <span className="hidden sm:inline">Sign out</span>
     </button>
   );
 }

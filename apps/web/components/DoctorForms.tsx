@@ -45,7 +45,7 @@ export function PrescriptionForm() {
       <form onSubmit={submit} className="p-5 space-y-3">
         <StatusBanner status={status} />
         <Field label="Patient ID" required value={patientId} onChange={(e) => setPatientId(e.target.value)} />
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Field label="Medication" required value={medicationName} onChange={(e) => setMedicationName(e.target.value)} />
           <Field label="Dosage" placeholder="500mg" required value={dosage} onChange={(e) => setDosage(e.target.value)} />
           <Field label="Frequency" placeholder="twice daily" required value={frequency} onChange={(e) => setFrequency(e.target.value)} />

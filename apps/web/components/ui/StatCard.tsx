@@ -8,7 +8,7 @@ export function StatCard({
   value: string | number;
 }) {
   return (
-    <div className="bg-white/60 backdrop-blur-xl rounded-2xl shadow-card border border-white/60 ring-1 ring-black/[0.02] px-5 py-4 flex items-start justify-between hover:shadow-elevated hover:bg-white/70 transition-all">
+    <div className="bg-white/65 backdrop-blur-2xl rounded-[20px] shadow-glass border border-white/70 ring-1 ring-black/[0.02] px-4 py-4 sm:px-5 flex items-start justify-between hover:shadow-elevated hover:bg-white/75 transition-all">
       <div>
         <p className="font-display text-2xl font-semibold text-ink tabular-nums tracking-tight">{value}</p>
         <p className="text-xs text-ink-muted mt-1 font-medium">{label}</p>

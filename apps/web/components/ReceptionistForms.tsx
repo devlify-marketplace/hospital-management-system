@@ -41,7 +41,7 @@ export function BookAppointmentForm() {
       <form onSubmit={submit} className="p-5 space-y-3">
         <StatusBanner status={status} />
         <Field label="Patient ID" required value={patientId} onChange={(e) => setPatientId(e.target.value)} />
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Field label="Department" required value={department} onChange={(e) => setDepartment(e.target.value)} />
           <Field label="Date & time" type="datetime-local" required value={scheduledAt} onChange={(e) => setScheduledAt(e.target.value)} />
         </div>
@@ -134,7 +134,7 @@ export function CreateInvoiceForm() {
       <form onSubmit={submit} className="p-5 space-y-3">
         <StatusBanner status={status} />
         <Field label="Patient ID" required value={patientId} onChange={(e) => setPatientId(e.target.value)} />
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Field label="Description" required value={description} onChange={(e) => setDescription(e.target.value)} />
           <Field label="Unit price" type="number" step="0.01" required value={unitPrice} onChange={(e) => setUnitPrice(e.target.value)} />
         </div>

@@ -6,9 +6,18 @@
   color-scheme: light;
 }
 
+html {
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden;
+}
+
 body {
   color: #0F1B2A;
   background-color: #F5F7FA;
+  overflow-x: hidden;
+  min-height: 100dvh;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: none;
   /* Soft, fixed gradient "blobs" behind everything — this is what the
      glass surfaces above actually blur. Without color/shape behind them,
      backdrop-blur on a flat background is invisible. Kept low-opacity and
